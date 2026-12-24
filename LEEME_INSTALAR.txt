@@ -1,0 +1,42 @@
+JARVIS PARA TU CELULAR (Samsung Galaxy A25) + AVISOS EN TU HONOR WATCH GS 3
+============================================================================
+
+Qué es: una página web instalable (PWA). Se instala como una app, tiene su icono y funciona sin internet para
+hora, agenda, alarmas, temporizadores y cronómetro. Con internet también conversa de cualquier tema (Gemini).
+NO se instala en el reloj: el Honor Watch GS 3 no deja instalar apps. El reloj solo repite las notificaciones del celular.
+
+PASO 1 - Ponerla en internet (una sola vez, gratis). Hace falta porque las apps instalables exigen una dirección https.
+  Opción fácil: GitHub Pages
+   1. Crea una cuenta gratis en github.com.
+   2. Arriba a la derecha: "+" > "New repository". Nombre: jarvis. Déjalo en "Public". Create repository.
+   3. Toca "uploading an existing file" y arrastra TODOS los archivos de esta carpeta (index.html, app.js, sw.js,
+      manifest.webmanifest, icon-192.png, icon-512.png). Abajo: "Commit changes".
+   4. Settings > Pages > "Deploy from a branch" > main > / (root) > Save.
+   5. En 1 o 2 minutos aparece tu dirección: https://TU-USUARIO.github.io/jarvis/
+  (Tu clave de Gemini NO va en estos archivos: la escribes en el celular y se queda solo ahí.)
+  Otras opciones: Netlify o Cloudflare Pages (también gratis, subiendo la carpeta).
+
+PASO 2 - Instalarla en el celular
+   1. Abre esa dirección en Chrome en tu A25.
+   2. Menú de los tres puntos > "Instalar app" (o "Añadir a la pantalla de inicio").
+   3. Abre Jarvis desde su icono. Ve a AJUSTES: escribe tu clave de Gemini y cómo quieres que te llame. Guardar.
+   4. En AJUSTES toca "Permitir avisos". Cuando pida micrófono, acepta.
+
+PASO 3 - Que los avisos lleguen a tu reloj
+   - Honor Health > Dispositivos > tu reloj > Notificaciones: activa Chrome / Jarvis (la app instalada).
+   - Ajustes del celular > Aplicaciones > Chrome > Batería > "Sin restricciones".
+
+CÓMO SE USA
+   - Toca el micrófono y habla, o escribe. Jarvis solo escucha cuando tú tocas el botón.
+   - "Alarma a las 6:30 de la mañana", "temporizador de 10 minutos", "avísame en media hora", "qué hora es"
+   - "Anota examen de física el viernes a las 8", "mi agenda", "qué tengo mañana", "ya hice el examen"
+   - "Inicia el cronómetro" / "para el cronómetro"
+   - Cualquier otra cosa se la pregunta a Gemini (necesita internet).
+
+IMPORTANTE (para que las alarmas suenen)
+   - Una página web no puede despertar al celular por sí sola. Las alarmas de Jarvis suenan mientras la app esté ABIERTA
+     (activa "Mantener la pantalla encendida" en Ajustes si la dejas cargando en la mesa).
+   - Para que suenen aunque cierres Jarvis, usa el botón "Al reloj del teléfono" (alarmas y temporizadores) o el 📅
+     (agenda) y se guardan en la app Reloj y el Calendario de tu Samsung, que sí suenan siempre y se repiten en tu reloj.
+     Esos botones usan funciones de Android que no pude probar en un celular real.
+   - El reconocimiento de voz de Chrome necesita internet.

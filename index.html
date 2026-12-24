@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#04070d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<title>Jarvis</title>
+<style>
+:root{--c:#35e0ff;--b:#4f7cff;--cr:53,224,255;--lr:80,190,255;--fondo:#04070d;--texto:#cfe9f7;--tenue:#7f9bb0;--linea:rgba(80,190,255,.18)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--fondo);color:var(--texto);font-family:"Segoe UI",system-ui,Roboto,sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  background:radial-gradient(ellipse at 50% 28%,rgba(53,224,255,.12),transparent 60%),var(--fondo)}
+header{display:flex;justify-content:space-between;align-items:baseline;padding:10px 16px 0}
+header b{letter-spacing:.35em;color:var(--c);font-size:15px}
+#reloj{font-size:13px;color:var(--tenue);font-variant-numeric:tabular-nums}
+#esfera-caja{position:relative;flex:0 0 auto;height:min(46vh,330px);display:flex;align-items:center;justify-content:center}
+#esfera{width:min(78vw,330px);height:min(78vw,330px);max-height:100%}
+#estado{position:absolute;bottom:6px;left:0;right:0;text-align:center;font-size:12px;letter-spacing:.2em;color:var(--tenue);text-transform:uppercase}
+main{flex:1 1 auto;min-height:0;position:relative}
+.vista{position:absolute;inset:0;overflow:auto;padding:6px 14px 10px;display:none}
+.vista.act{display:block}
+#chat .msg{margin:6px 0;padding:8px 12px;border-radius:12px;max-width:88%;font-size:15px;line-height:1.35;border:1px solid var(--linea);white-space:pre-wrap}
+#chat .yo{margin-left:auto;background:rgba(79,124,255,.16)}
+#chat .jv{background:rgba(53,224,255,.07)}
+.tarjeta{border:1px solid var(--linea);border-radius:12px;padding:10px 12px;margin:8px 0;background:rgba(255,255,255,.02)}
+.tarjeta h3{margin:0 0 6px;font-size:11px;letter-spacing:.22em;color:var(--tenue);font-weight:600}
+.fila{display:flex;gap:8px;align-items:center;justify-content:space-between;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.05);font-size:14px}
+.fila:last-child{border:none}
+.fila small{color:var(--tenue);display:block}
+button{font-family:inherit;color:var(--texto);background:rgba(53,224,255,.08);border:1px solid rgba(53,224,255,.35);border-radius:10px;padding:8px 12px;font-size:13px}
+button:active{background:rgba(53,224,255,.25)}
+input,select{width:100%;background:#0a1420;color:var(--texto);border:1px solid var(--linea);border-radius:10px;padding:10px;font-size:15px;font-family:inherit}
+label{display:block;margin:10px 0 4px;font-size:12px;color:var(--tenue)}
+.pie{flex:0 0 auto;padding:6px 10px 8px;border-top:1px solid var(--linea);background:rgba(4,7,13,.85)}
+#barra{display:flex;gap:8px;align-items:center}
+#entrada{flex:1}
+#mic{width:48px;height:48px;border-radius:50%;padding:0;font-size:20px;flex:0 0 auto}
+#mic.esc{background:rgba(255,59,59,.25);border-color:#ff5a5a;animation:lat 1s infinite}
+@keyframes lat{50%{box-shadow:0 0 0 8px rgba(255,90,90,.15)}}
+nav{display:flex;gap:6px;margin-top:8px}
+nav button{flex:1;padding:8px 4px;font-size:12px;letter-spacing:.08em}
+nav button.act{background:rgba(53,224,255,.25);border-color:var(--c);color:#fff}
+.pequeno{font-size:12px;color:var(--tenue);line-height:1.4}
+#crono{font-size:34px;text-align:center;font-variant-numeric:tabular-nums;color:var(--c);margin:6px 0}
+</style>
+</head>
+<body>
+<header><b>JARVIS</b><span id="reloj">--:--</span></header>
+<div id="esfera-caja"><canvas id="esfera" width="330" height="330"></canvas><div id="estado">en espera</div></div>
+<main>
+  <section id="v-chat" class="vista act"><div id="chat"></div></section>
+  <section id="v-agenda" class="vista">
+    <div class="tarjeta"><h3>HOY Y PRÓXIMOS</h3><div id="lista-agenda"></div></div>
+    <div class="tarjeta"><h3>NUEVA TAREA O EVENTO</h3>
+      <input id="ag-titulo" placeholder="Qué hay que hacer">
+      <div style="display:flex;gap:8px;margin-top:8px"><input id="ag-fecha" type="date"><input id="ag-hora" type="time"></div>
+      <button id="ag-guardar" style="margin-top:8px;width:100%">Guardar en la agenda</button>
+    </div>
+    <p class="pequeno">Tip: también puedes decir «anota examen de física el viernes a las 8».</p>
+  </section>
+  <section id="v-alarmas" class="vista">
+    <div class="tarjeta"><h3>ALARMAS Y TEMPORIZADORES</h3><div id="lista-alarmas"></div></div>
+    <div class="tarjeta"><h3>CRONÓMETRO</h3><div id="crono">00:00.0</div>
+      <div style="display:flex;gap:8px"><button id="cr-ini" style="flex:1">Iniciar</button><button id="cr-reset" style="flex:1">Reiniciar</button></div></div>
+    <div class="tarjeta"><h3>NUEVA ALARMA</h3><div style="display:flex;gap:8px"><input id="al-hora" type="time"><button id="al-poner">Poner</button></div>
+      <h3 style="margin-top:12px">NUEVO TEMPORIZADOR (MINUTOS)</h3><div style="display:flex;gap:8px"><input id="te-min" type="number" min="1" max="1440" placeholder="10"><button id="te-poner">Iniciar</button></div></div>
+    <p class="pequeno" id="aviso-alarmas"></p>
+  </section>
+  <section id="v-ajustes" class="vista">
+    <div class="tarjeta"><h3>CONEXIÓN CON GEMINI</h3>
+      <label>Tu clave de Gemini (se guarda solo en este celular)</label><input id="aj-clave" type="password" placeholder="AIza... o AQ...">
+      <label>Cómo quieres que te llame</label><input id="aj-nombre" placeholder="Jefe">
+      <label>Voz de Jarvis</label><select id="aj-voz"><option value="1">Activada</option><option value="0">Silenciada</option></select>
+      <button id="aj-guardar" style="margin-top:12px;width:100%">Guardar</button></div>
+    <div class="tarjeta"><h3>PERMISOS</h3>
+      <button id="aj-notif" style="width:100%">Permitir avisos (para que lleguen a tu reloj)</button>
+      <button id="aj-luz" style="width:100%;margin-top:8px">Mantener la pantalla encendida: apagado</button>
+      <p class="pequeno" id="aj-info"></p></div>
+    <p class="pequeno">Sin internet funcionan la hora, la agenda, las alarmas, los temporizadores y el cronómetro. Para conversar y saber de cualquier tema hace falta internet.</p>
+  </section>
+</main>
+<div class="pie">
+  <div id="barra"><input id="entrada" placeholder="Escríbeme o toca el micrófono" autocomplete="off"><button id="mic" aria-label="Hablar">🎤</button></div>
+  <nav><button data-v="chat" class="act">CHAT</button><button data-v="agenda">AGENDA</button><button data-v="alarmas">ALARMAS</button><button data-v="ajustes">AJUSTES</button></nav>
+</div>
+<script src="app.js"></script>
+</body>
+</html>
